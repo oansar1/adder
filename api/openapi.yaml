@@ -1,0 +1,75 @@
+openapi: 3.0.3
+info:
+  title: Adder API
+  version: 0.1.0
+  description: Accepts a list of numbers and returns their sum.
+servers:
+  - url: http://localhost:8080
+paths:
+  /add:
+    post:
+      operationId: addNumbers
+      summary: Add a list of numbers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddRequest'
+            example:
+              numbers: [1, 2, 3.5]
+      responses:
+        '200':
+          description: The sum of the numbers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddResponse'
+              example:
+                result: 6.5
+        '400':
+          description: The body is not valid JSON, has unknown fields, or contains no numbers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '405':
+          description: A method other than POST was used.
+        '422':
+          description: The sum is too large to represent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    AddRequest:
+      type: object
+      additionalProperties: false
+      required: [numbers]
+      properties:
+        numbers:
+          type: array
+          minItems: 1
+          items:
+            type: number
+            format: double
+    AddResponse:
+      type: object
+      required: [result]
+      properties:
+        result:
+          type: number
+          format: double
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
